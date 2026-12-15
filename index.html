@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <script>document.documentElement.className+=' js';</script>
+<script>
+/* Luport: framed -> the start page brings the navigation, so hide the own one (class "embedded");
+   opened directly -> open this page in the start page viewer (<origin>/#bouncing-balls) */
+(function(){var d=document.documentElement;if(window.self!==window.top){d.className+=' embedded';return;}
+var q=/[?&]lang=(de|en)\b/.exec(location.search);if(q)try{localStorage.setItem('luport-lang',q[1]);}catch(e){}
+if(/^https?:$/.test(location.protocol))location.replace(location.origin+'/#bouncing-balls');})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bouncing Balls — erklärt / explained</title>
 <meta name="description" content="Bouncing Balls — a self-playing, 100% AI-generated Python game by Luport. Plain-language explainer (DE/EN).">
@@ -75,6 +82,16 @@ td:first-child{font-weight:700}
 .bigrepo:hover{transform:translateY(-2px);box-shadow:0 0 44px -6px var(--neon)}
 .bigrepo svg{width:18px;height:18px;fill:currentColor}
 @media (max-width:640px){.install{grid-template-columns:1fr}}
+
+/* gameplay screenshot */
+.shot{margin:40px 0 4px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.shot .frame{
+  border:1px solid var(--line-strong);border-radius:14px;padding:12px;
+  background:var(--panel);backdrop-filter:blur(7px);
+  box-shadow:0 24px 70px -34px var(--neon);max-width:100%;
+}
+.shot .frame img{display:block;width:520px;max-width:78vw;height:auto;border-radius:7px;background:#000}
+.shot figcaption{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint)}
 </style>
 </head>
 <body>
@@ -83,7 +100,7 @@ td:first-child{font-weight:700}
 <header>
   <div class="wrap">
     <div class="topbar reveal">
-      <a class="brand" id="home" href="https://games.luport.de/"><span class="dot" aria-hidden="true"></span> Luport Games / Bouncing Balls</a>
+      <a class="brand" id="home" href="https://luport.de/" target="_top"><span class="dot" aria-hidden="true"></span> Luport</a>
       <div class="right">
         <div class="langtoggle" role="group" aria-label="Language">
           <button id="btn-de" type="button" aria-pressed="false">DE</button>
@@ -121,6 +138,14 @@ td:first-child{font-weight:700}
       <span class="tag">// self-playing</span>
       <span class="tag">// open source</span>
     </div>
+
+    <figure class="shot reveal">
+      <div class="frame">
+        <img src="media/screenshot.webp" alt="Bouncing Balls: coloured balls bounce between grey hexagons over a glowing grid" loading="lazy" width="861" height="641">
+      </div>
+      <figcaption data-lang="de">Screenshot aus dem Spiel</figcaption>
+      <figcaption data-lang="en">Screenshot from the game</figcaption>
+    </figure>
   </div>
 </header>
 
@@ -339,13 +364,14 @@ function setLang(l){
   document.documentElement.lang=l;
   document.getElementById('btn-de').setAttribute('aria-pressed',de);
   document.getElementById('btn-en').setAttribute('aria-pressed',!de);
-  /* back link to the overview in the matching language */
-  document.getElementById('home').href='https://games.luport.de/'+(de?'de/':'');
 }
 /* language: ?lang=de|en wins (the overview adds it), otherwise the browser language */
 (function(){
   var q=/[?&]lang=(de|en)\b/.exec(location.search);
-  setLang(q?q[1]:(/^de\b/i.test(navigator.language||'')?'de':'en'));
+  var ls=null;try{ls=localStorage.getItem('luport-lang');}catch(e){}
+  setLang(q?q[1]:(ls==='de'||ls==='en'?ls:(/^de\b/i.test(navigator.language||'')?'de':'en')));
+  /* framed: the start page tells us the language */
+  window.addEventListener('message',function(e){if(e.data&&e.data.type==='luport:lang'&&(e.data.lang==='de'||e.data.lang==='en'))setLang(e.data.lang);});
   document.getElementById('btn-de').addEventListener('click',function(){setLang('de');});
   document.getElementById('btn-en').addEventListener('click',function(){setLang('en');});
 })();

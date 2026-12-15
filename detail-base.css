@@ -134,3 +134,7 @@ html[lang="en"] [data-lang="de"]{display:none}
   #synapse,.glow,body::before,body::after{display:none!important}
   .langtoggle,.repolink{display:none!important}
 }
+
+/* framed in the Luport start page: its viewer bar replaces our own navigation */
+html.embedded .topbar{display:none}
+html.embedded header{padding-top:30px}
