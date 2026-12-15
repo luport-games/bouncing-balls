@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>document.documentElement.className+=' js';</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bouncing Balls — erklärt / explained</title>
+<meta name="description" content="Bouncing Balls — a self-playing, 100% AI-generated Python game by Luport. Plain-language explainer (DE/EN).">
+<link rel="stylesheet" href="detail-base.css">
+<style>
+:root{
+  --neon:#a96bff;          /* purple accent */
+  --neon-2:#c9a3ff;        /* lavender */
+  --neon-soft:rgba(169,107,255,.12);
+}
+.langtoggle button[aria-pressed="true"]{color:#04130c}
+h1.hero{color:#eef4f1;text-wrap:balance}
+h2{color:#e9f1ed}
+h3{color:#dfe9e3}
+strong,b{color:#eaf3ee}
+a{border-bottom-color:rgba(201,163,255,.3)}
+code{background:rgba(169,107,255,.08)}
+.auto:hover{border-color:rgba(169,107,255,.4);box-shadow:0 14px 40px -22px rgba(169,107,255,.5)}
+.auto h3 .k{color:#04130c}
+th{background:rgba(169,107,255,.04)}
+td:first-child{color:#e9f1ed}
+.compare .card.good{border-color:rgba(169,107,255,.35)}
+.closer p{color:#eef4f1;max-width:32ch}
+
+.auto-grid{display:grid;gap:16px;margin-top:8px}
+.auto{
+  border:1px solid var(--line-strong);border-radius:14px;padding:22px 24px 20px;
+  background:var(--panel);backdrop-filter:blur(7px);position:relative;overflow:hidden;
+  transition:transform .35s cubic-bezier(.2,.7,.2,1),border-color .35s,box-shadow .35s;
+}
+.auto h3{margin:0 0 8px;display:flex;align-items:center;gap:12px}
+.auto h3 .k{font-family:ui-monospace,monospace;font-size:12px;font-weight:700;background:var(--neon);border-radius:6px;padding:3px 9px;letter-spacing:.05em}
+.auto p{margin:0;color:var(--ink-dim);font-size:14.5px}
+.auto p+p{margin-top:9px}
+
+.tablewrap{overflow-x:auto;border:1px solid var(--line-strong);border-radius:14px;background:var(--panel);backdrop-filter:blur(7px)}
+table{border-collapse:collapse;width:100%;min-width:480px;font-size:13.5px}
+th,td{text-align:left;padding:13px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:ui-monospace,monospace;font-weight:700;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--neon)}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:700}
+
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:6px}
+.compare .card{border-radius:14px;padding:22px;border:1px solid var(--line-strong);background:var(--panel)}
+.compare .card.bad{border-color:rgba(255,93,115,.3)}
+.compare .card.good{box-shadow:0 0 50px -30px var(--neon) inset}
+.compare .card h4{font-family:ui-monospace,monospace;margin:0 0 10px;font-size:16px;letter-spacing:.02em}
+.compare .bad h4{color:var(--danger)}
+.compare .good h4{color:var(--neon)}
+.compare .card p{margin:0;color:var(--ink-dim);font-size:14px}
+@media (max-width:640px){.compare{grid-template-columns:1fr}}
+
+.install{display:grid;grid-template-columns:1.15fr .85fr;gap:22px;align-items:start;margin-top:6px}
+.terminal{border:1px solid var(--line-strong);border-radius:14px;background:#020306;overflow:hidden;box-shadow:0 20px 60px -40px var(--neon)}
+.terminal .bar{display:flex;align-items:center;gap:7px;padding:11px 15px;border-bottom:1px solid var(--line);background:rgba(169,107,255,.03)}
+.terminal .bar i{width:10px;height:10px;border-radius:50%;background:var(--ink-faint);display:inline-block}
+.terminal .bar i:nth-child(1){background:var(--danger)}
+.terminal .bar i:nth-child(2){background:#ffce5d}
+.terminal .bar i:nth-child(3){background:var(--neon)}
+.terminal .bar .ttl{margin-left:8px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint)}
+.terminal pre{margin:0;padding:18px 18px 20px;font-size:13.5px;line-height:1.9;color:var(--ink);overflow-x:auto;white-space:pre}
+.terminal .pr{color:var(--neon);user-select:none}
+.terminal .cm{color:var(--ink-faint)}
+.terminal .hl{color:#eaf3ee;font-weight:700}
+.install .note{font-size:14px;color:var(--ink-dim)}
+.install .note h3{margin-top:0}
+.install .reqs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 18px}
+.install .reqs span{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--neon);border:1px solid var(--line-strong);border-radius:6px;padding:5px 10px;background:var(--neon-soft)}
+.bigrepo{display:inline-flex;align-items:center;gap:11px;margin-top:6px;font-family:ui-monospace,monospace;font-weight:700;font-size:15px;letter-spacing:.01em;color:#04130c;background:var(--neon);border-radius:10px;padding:13px 20px;border-bottom:0;box-shadow:0 0 30px -8px var(--neon);transition:transform .25s,box-shadow .25s}
+.bigrepo:hover{transform:translateY(-2px);box-shadow:0 0 44px -6px var(--neon)}
+.bigrepo svg{width:18px;height:18px;fill:currentColor}
+@media (max-width:640px){.install{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<canvas id="synapse"></canvas>
+
+<header>
+  <div class="wrap">
+    <div class="topbar reveal">
+      <a class="brand" id="home" href="https://games.luport.de/"><span class="dot" aria-hidden="true"></span> Luport Games / Bouncing Balls</a>
+      <div class="right">
+        <div class="langtoggle" role="group" aria-label="Language">
+          <button id="btn-de" type="button" aria-pressed="false">DE</button>
+          <button id="btn-en" type="button" aria-pressed="true">EN</button>
+        </div>
+        <a class="repolink" href="https://github.com/luport-games/bouncing-balls-game" target="_blank" rel="noopener" aria-label="GitHub repository">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+          <span>GitHub</span>
+        </a>
+      </div>
+    </div>
+
+    <p class="eyebrow reveal" data-lang="de">Ein Experiment in KI-Code</p>
+    <p class="eyebrow reveal" data-lang="en">An experiment in AI code</p>
+
+    <h1 class="hero reveal">
+      <span data-lang="de">Code, den niemand <span class="accent">getippt hat.</span></span>
+      <span data-lang="en">Code that nobody <span class="accent">typed.</span></span>
+    </h1>
+
+    <p class="hero-sub reveal" data-lang="de">
+      <b>Bouncing Balls</b> ist ein selbstspielendes Python-Spiel von <b>Luport</b> — und ein
+      Experiment: <b>100&nbsp;% des Codes wurde von einer KI generiert</b>, keine Zeile von Hand
+      geschrieben. Es zeigt, wie weit man ein Projekt allein durch Prompten treiben kann.
+    </p>
+    <p class="hero-sub reveal" data-lang="en">
+      <b>Bouncing Balls</b> is a self-playing Python game by <b>Luport</b> — and an experiment:
+      <b>100% of the code was AI-generated</b>, with not a single line written by hand. It shows how
+      far a project can be pushed through prompting alone.
+    </p>
+
+    <div class="meta-row reveal">
+      <span class="tag">// python</span>
+      <span class="tag">// 100% ai-generated</span>
+      <span class="tag">// self-playing</span>
+      <span class="tag">// open source</span>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- 0. RUN IT -->
+<section>
+  <div class="wrap">
+    <div class="sec-head reveal"><span class="sec-num">→</span>
+      <h2 data-lang="de">In 1 Minute gestartet</h2>
+      <h2 data-lang="en">Running in 1 minute</h2>
+    </div>
+    <div class="install">
+      <div class="terminal reveal">
+        <div class="bar"><i></i><i></i><i></i><span class="ttl">terminal</span></div>
+        <pre data-lang="de"><span class="cm"># 1 · Repository klonen</span>
+<span class="pr">$</span> <span class="hl">git clone</span> github.com/luport-games/bouncing-balls-game
+
+<span class="cm"># 2 · In den Ordner wechseln</span>
+<span class="pr">$</span> <span class="hl">cd</span> Bouncing-Balls
+
+<span class="cm"># 3 · Abhängigkeiten &amp; Start</span>
+<span class="pr">$</span> <span class="hl">pip install</span> -r requirements.txt
+<span class="pr">$</span> <span class="hl">python</span> main.py</pre>
+        <pre data-lang="en"><span class="cm"># 1 · Clone the repository</span>
+<span class="pr">$</span> <span class="hl">git clone</span> github.com/luport-games/bouncing-balls-game
+
+<span class="cm"># 2 · Enter the folder</span>
+<span class="pr">$</span> <span class="hl">cd</span> Bouncing-Balls
+
+<span class="cm"># 3 · Install &amp; run</span>
+<span class="pr">$</span> <span class="hl">pip install</span> -r requirements.txt
+<span class="pr">$</span> <span class="hl">python</span> main.py</pre>
+      </div>
+      <div class="note reveal" data-lang="de">
+        <h3>Lehn dich zurück</h3>
+        <div class="reqs"><span>Python 3</span><span>läuft von allein</span><span>kein Input nötig</span></div>
+        <p>Das Spiel spielt sich selbst — einmal gestartet, übernimmt die Physik. Du schaust einfach zu.</p>
+        <a class="bigrepo" href="https://github.com/luport-games/bouncing-balls-game" target="_blank" rel="noopener">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+          Auf GitHub ansehen
+        </a>
+      </div>
+      <div class="note reveal" data-lang="en">
+        <h3>Sit back</h3>
+        <div class="reqs"><span>Python 3</span><span>runs on its own</span><span>no input needed</span></div>
+        <p>The game plays itself — once it starts, the physics takes over. You just watch.</p>
+        <a class="bigrepo" href="https://github.com/luport-games/bouncing-balls-game" target="_blank" rel="noopener">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+          View on GitHub
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 1. THE IDEA -->
+<section>
+  <div class="wrap">
+    <div class="sec-head reveal"><span class="sec-num">01</span>
+      <h2 data-lang="de">Die Idee</h2>
+      <h2 data-lang="en">The idea</h2>
+    </div>
+    <p class="reveal" data-lang="de">
+      Bälle prallen in einem geschlossenen Raum umher, kollidieren mit Wänden und untereinander
+      und folgen dabei einer simplen Physik. Niemand steuert sie — das Spiel läuft als Simulation
+      vollständig von allein ab.
+    </p>
+    <p class="reveal" data-lang="en">
+      Balls bounce around an enclosed space, colliding with the walls and with one another, all
+      driven by simple physics. Nobody steers them — the game runs entirely on its own as a simulation.
+    </p>
+    <div class="why reveal">
+      <span class="lbl" data-lang="de">Der eigentliche Clou</span>
+      <span class="lbl" data-lang="en">The real twist</span>
+      <p data-lang="de">Nicht das Spiel selbst ist das Besondere, sondern wie es entstand: Der gesamte
+        Python-Code wurde von einer KI erzeugt. Das Projekt ist Beweisstück und Spielwiese zugleich —
+        wie weit trägt reines Prompten ein lauffähiges Programm?</p>
+      <p data-lang="en">The game itself isn't the point — it's how it came to be: the entire Python
+        codebase was produced by an AI. The project is both exhibit and playground — how far can pure
+        prompting carry a working program?</p>
+    </div>
+  </div>
+</section>
+
+<!-- 2. HOW IT WORKS -->
+<section>
+  <div class="wrap">
+    <div class="sec-head reveal"><span class="sec-num">02</span>
+      <h2 data-lang="de">Wie es funktioniert</h2>
+      <h2 data-lang="en">How it works</h2>
+    </div>
+    <div class="auto-grid">
+      <div class="auto reveal">
+        
+        <h3><span class="k">PHYSIK</span> <span data-lang="de">Bewegung &amp; Abprall</span><span data-lang="en">Motion &amp; bounce</span></h3>
+        <p data-lang="de">Jeder Ball hat Position und Geschwindigkeit. In jedem Frame wird die Position aktualisiert; trifft ein Ball auf eine Wand, kehrt sich die entsprechende Richtungskomponente um.</p>
+        <p data-lang="en">Each ball has a position and a velocity. Every frame updates the position; when a ball hits a wall, the matching direction component flips.</p>
+      </div>
+      <div class="auto reveal">
+        
+        <h3><span class="k">KOLLISION</span> <span data-lang="de">Ball trifft Ball</span><span data-lang="en">Ball meets ball</span></h3>
+        <p data-lang="de">Berühren sich zwei Bälle, werden ihre Geschwindigkeiten so angepasst, dass sie realistisch voneinander abprallen — das sorgt für das lebendige, unvorhersehbare Gewusel.</p>
+        <p data-lang="en">When two balls touch, their velocities are adjusted so they bounce off each other realistically — that's what creates the lively, unpredictable swarm.</p>
+      </div>
+      <div class="auto reveal">
+        
+        <h3><span class="k">LOOP</span> <span data-lang="de">Selbstläufer</span><span data-lang="en">Self-runner</span></h3>
+        <p data-lang="de">Eine Game-Loop zeichnet jeden Frame neu und schreibt die Simulation fort. Es gibt keine Tastatur- oder Maussteuerung — das Spiel braucht keinen Spieler.</p>
+        <p data-lang="en">A game loop redraws every frame and advances the simulation. There's no keyboard or mouse control — the game needs no player.</p>
+      </div>
+      <div class="auto reveal">
+        
+        <h3><span class="k">AI</span> <span data-lang="de">Entstanden durch Prompts</span><span data-lang="en">Born from prompts</span></h3>
+        <p data-lang="de">Vom ersten Entwurf bis zu Fixes und Verfeinerungen entstand jede Zeile aus KI-Antworten. Der Mensch lenkt per Anweisung, schreibt aber selbst keinen Code.</p>
+        <p data-lang="en">From the first draft through fixes and refinements, every line came out of AI responses. The human steers through instructions but writes no code directly.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. AT A GLANCE -->
+<section>
+  <div class="wrap">
+    <div class="sec-head reveal"><span class="sec-num">03</span>
+      <h2 data-lang="de">Auf einen Blick</h2>
+      <h2 data-lang="en">At a glance</h2>
+    </div>
+    <div class="tablewrap reveal">
+      <table>
+        <thead>
+          <tr>
+            <th data-lang="de">Aspekt</th><th data-lang="en">Aspect</th>
+            <th data-lang="de">Detail</th><th data-lang="en">Detail</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span data-lang="de">Sprache</span><span data-lang="en">Language</span></td>
+            <td>Python 3</td>
+          </tr>
+          <tr>
+            <td><span data-lang="de">Code-Herkunft</span><span data-lang="en">Code origin</span></td>
+            <td><span data-lang="de">100&nbsp;% von einer KI generiert, keine Zeile von Hand.</span><span data-lang="en">100% AI-generated, not a line by hand.</span></td>
+          </tr>
+          <tr>
+            <td><span data-lang="de">Spielmodus</span><span data-lang="en">Mode</span></td>
+            <td><span data-lang="de">Selbstspielend — Simulation ohne Eingaben.</span><span data-lang="en">Self-playing — a simulation with no input.</span></td>
+          </tr>
+          <tr>
+            <td><span data-lang="de">Kern</span><span data-lang="en">Core</span></td>
+            <td><span data-lang="de">Ball-Physik, Wand- und Ball-Kollisionen, Game-Loop.</span><span data-lang="en">Ball physics, wall and ball collisions, a game loop.</span></td>
+          </tr>
+          <tr>
+            <td><span data-lang="de">Lizenz</span><span data-lang="en">License</span></td>
+            <td><span data-lang="de">Open Source auf GitHub.</span><span data-lang="en">Open source on GitHub.</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 4. AI vs HAND -->
+<section>
+  <div class="wrap">
+    <div class="sec-head reveal"><span class="sec-num">04</span>
+      <h2 data-lang="de">Was das Experiment zeigt</h2>
+      <h2 data-lang="en">What the experiment shows</h2>
+    </div>
+    <div class="compare">
+      <div class="card bad reveal">
+        <h4 data-lang="de">✗ Der alte Reflex</h4>
+        <h4 data-lang="en">✗ The old reflex</h4>
+        <p data-lang="de">„Richtigen" Code schreibt man selbst — Zeile für Zeile, mit voller Kontrolle über jede Funktion und jeden Bug.</p>
+        <p data-lang="en">"Real" code is something you write yourself — line by line, with full control over every function and every bug.</p>
+      </div>
+      <div class="card good reveal">
+        <h4 data-lang="de">✓ Der neue Ansatz</h4>
+        <h4 data-lang="en">✓ The new approach</h4>
+        <p data-lang="de">Du beschreibst das Ziel, die KI liefert den Code. Iteration läuft über Sprache statt über Tastatur — und am Ende läuft trotzdem ein vollständiges Spiel.</p>
+        <p data-lang="en">You describe the goal, the AI delivers the code. Iteration happens through language rather than the keyboard — and a complete game runs at the end all the same.</p>
+      </div>
+    </div>
+    <div class="why reveal">
+      <span class="lbl" data-lang="de">Der Punkt</span>
+      <span class="lbl" data-lang="en">The point</span>
+      <p data-lang="de">Bouncing Balls ist klein genug, um es zu durchschauen, und vollständig genug, um zu
+        überzeugen: Ein funktionierendes Programm, das vollständig aus Konversation mit einer KI entstand.</p>
+      <p data-lang="en">Bouncing Balls is small enough to understand fully and complete enough to make the
+        point: a working program that emerged entirely from a conversation with an AI.</p>
+    </div>
+  </div>
+</section>
+
+<div class="closer wrap reveal">
+  <p data-lang="de">Kein Tastendruck am Code. <span class="em">Nur Prompts.</span></p>
+  <p data-lang="en">No keystrokes on the code. <span class="em">Just prompts.</span></p>
+</div>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p data-lang="de">Bouncing Balls von <code>Luport</code> · Python · 100&nbsp;% KI-generiert<br>
+      Fan-Erklärseite zum Open-Source-Projekt.</p>
+    <p data-lang="en">Bouncing Balls by <code>Luport</code> · Python · 100% AI-generated<br>
+      Fan explainer page for the open-source project.</p>
+      <p class="legal-links"><span data-lang="de"><a href="https://games.luport.de/de/impressum/">Impressum</a> · <a href="https://games.luport.de/de/datenschutz/">Datenschutz</a></span><span data-lang="en"><a href="https://games.luport.de/impressum/">Legal notice</a> · <a href="https://games.luport.de/privacy/">Privacy</a></span></p>
+  </div>
+</footer>
+
+<script>
+function setLang(l){
+  var de=l==='de';
+  document.documentElement.lang=l;
+  document.getElementById('btn-de').setAttribute('aria-pressed',de);
+  document.getElementById('btn-en').setAttribute('aria-pressed',!de);
+  /* back link to the overview in the matching language */
+  document.getElementById('home').href='https://games.luport.de/'+(de?'de/':'');
+}
+/* language: ?lang=de|en wins (the overview adds it), otherwise the browser language */
+(function(){
+  var q=/[?&]lang=(de|en)\b/.exec(location.search);
+  setLang(q?q[1]:(/^de\b/i.test(navigator.language||'')?'de':'en'));
+  document.getElementById('btn-de').addEventListener('click',function(){setLang('de');});
+  document.getElementById('btn-en').addEventListener('click',function(){setLang('en');});
+})();
+
+(function(){
+  var els=document.querySelectorAll('.reveal');
+  if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('in')});return;}
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target);}});
+  },{threshold:.12});
+  els.forEach(function(e){io.observe(e);});
+})();
+
+/* synapse / bouncing-ball canvas background */
+(function(){
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var c=document.getElementById('synapse'),x=c.getContext('2d');
+  var DPR=Math.min(window.devicePixelRatio||1,2),W,H,nodes=[],mx=-9999,my=-9999;
+  function resize(){
+    W=c.width=innerWidth*DPR;H=c.height=innerHeight*DPR;
+    c.style.width=innerWidth+'px';c.style.height=innerHeight+'px';
+    var n=Math.min(46,Math.floor(innerWidth/34));nodes=[];
+    for(var i=0;i<n;i++){
+      nodes.push({px:Math.random()*W,py:Math.random()*H,
+        vx:(Math.random()-.5)*.22*DPR,vy:(Math.random()-.5)*.22*DPR,r:(Math.random()*1.6+.6)*DPR});
+    }
+  }
+  resize();addEventListener('resize',resize);
+  addEventListener('mousemove',function(e){mx=e.clientX*DPR;my=e.clientY*DPR;});
+  addEventListener('mouseout',function(){mx=-9999;my=-9999;});
+  function frame(){
+    x.clearRect(0,0,W,H);
+    for(var i=0;i<nodes.length;i++){
+      var n=nodes[i];n.px+=n.vx;n.py+=n.vy;
+      if(n.px<0||n.px>W)n.vx*=-1;
+      if(n.py<0||n.py>H)n.vy*=-1;
+      for(var j=i+1;j<nodes.length;j++){
+        var m=nodes[j],dx=n.px-m.px,dy=n.py-m.py,d=Math.hypot(dx,dy);
+        if(d<150*DPR){
+          x.strokeStyle='rgba(169,107,255,'+(0.12*(1-d/(150*DPR)))+')';
+          x.lineWidth=1;x.beginPath();x.moveTo(n.px,n.py);x.lineTo(m.px,m.py);x.stroke();
+        }
+      }
+      var ddc=Math.hypot(n.px-mx,n.py-my);
+      var near=ddc<200*DPR?(1-ddc/(200*DPR)):0;
+      x.fillStyle='rgba(169,107,255,'+(0.25+near*0.7)+')';
+      x.beginPath();x.arc(n.px,n.py,n.r+near*1.4*DPR,0,6.2832);x.fill();
+    }
+    if(!reduce)requestAnimationFrame(frame);
+  }
+  if(reduce){frame();}else{requestAnimationFrame(frame);}
+})();
+</script>
+
+</body>
+</html>
