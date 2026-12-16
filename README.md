@@ -10,5 +10,5 @@ Adresse / URL: https://games.luport.de/bouncing-balls/
 
 Impressum und Datenschutz: https://games.luport.de/impressum/, https://games.luport.de/privacy/
 
-© Fabrizio La Verde / Luport. Alle Rechte vorbehalten. Der Code und die Inhalte dieses Repos sind öffentlich einsehbar, aber nicht frei lizenziert.
-© Fabrizio La Verde / Luport. All rights reserved. The code and content of this repo are publicly viewable but not freely licensed.
+© Luport. Alle Rechte vorbehalten. Der Code und die Inhalte dieses Repos sind öffentlich einsehbar, aber nicht frei lizenziert.
+© Luport. All rights reserved. The code and content of this repo are publicly viewable but not freely licensed.
